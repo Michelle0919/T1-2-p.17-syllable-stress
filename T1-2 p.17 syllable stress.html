@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Syllable Sprint</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+  />
+
+  <style>
+    html,
+    body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #dff7ff 0%, #fff7cc 45%, #ffe6f2 100%);
+    }
+
+    .game-bg {
+      background:
+        radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.8), transparent 26%),
+        radial-gradient(circle at 82% 22%, rgba(255, 255, 255, 0.7), transparent 24%),
+        linear-gradient(135deg, #dff7ff 0%, #fff7cc 45%, #ffe6f2 100%);
+    }
+
+    .lightning-bg {
+      animation: lightningFlash 0.5s infinite alternate;
+    }
+
+    @keyframes lightningFlash {
+      0% {
+        background: linear-gradient(135deg, #ffe95c, #ff9e80, #a855f7);
+      }
+      100% {
+        background: linear-gradient(135deg, #67e8f9, #fef08a, #fb7185);
+      }
+    }
+
+    .timer-danger {
+      animation: timerPulse 0.55s infinite alternate;
+    }
+
+    @keyframes timerPulse {
+      from {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+      to {
+        transform: scale(1.16);
+        filter: brightness(1.22);
+      }
+    }
+
+    .scoreboard-scroll {
+      scrollbar-width: none;
+    }
+
+    .scoreboard-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .answer-btn:disabled,
+    .control-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.95;
+    }
+
+    .question-word {
+      font-size: clamp(120px, 11vw, 230px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      word-break: keep-all;
+      white-space: nowrap;
+    }
+
+    .visual-photo {
+      width: clamp(220px, 18vw, 340px);
+      height: clamp(220px, 18vw, 340px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .top-pill {
+      min-width: clamp(130px, 11vw, 210px);
+    }
+
+    .feedback-line-wrap {
+      width: 100%;
+      max-width: 100%;
+      height: clamp(130px, 15vh, 190px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+    }
+
+    .feedback-sentence {
+      font-size: clamp(54px, 5.3vw, 112px);
+      line-height: 1;
+      font-weight: 900;
+      color: #1f2937;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 0.12em;
+      transform-origin: center center;
+      max-width: none;
+      vertical-align: middle;
+    }
+
+    .sentence-start {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      height: 1em;
+      color: #1f2937;
+      font-weight: 900;
+      vertical-align: middle;
+      transform: translateY(0);
+      flex: 0 0 auto;
+    }
+
+    .feedback-word {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 0.045em;
+      line-height: 1;
+      white-space: nowrap;
+      vertical-align: middle;
+      flex: 0 0 auto;
+    }
+
+    .normal-syllable {
+      color: #1f2937;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      height: 1em;
+      vertical-align: middle;
+      flex: 0 0 auto;
+    }
+
+    .slash-mark {
+      color: #64748b;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      height: 1em;
+      vertical-align: middle;
+      transform: translateY(0.01em);
+      flex: 0 0 auto;
+    }
+
+    .stress-mark {
+      font-size: 1.38em;
+      line-height: 1;
+      color: #000000;
+      font-weight: 900;
+      padding: 0.02em 0.14em 0.08em;
+      border-radius: 0.22em;
+      background: linear-gradient(135deg, #fde047, #fb7185);
+      box-shadow:
+        0 8px 0 rgba(190, 24, 93, 0.22),
+        0 0 0 5px rgba(255, 255, 255, 0.55) inset;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex: 0 0 auto;
+      transform: translateY(0);
+    }
+
+    .sentence-period {
+      color: #000000;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 0.46em;
+      line-height: 1;
+      height: 1em;
+      width: 0.18em;
+      margin-left: -0.1em;
+      vertical-align: bottom;
+      flex: 0 0 auto;
+      transform: translateY(0.36em);
+    }
+
+    .compact-grid {
+      grid-template-columns: 1fr auto;
+    }
+
+    @media (max-width: 1100px) {
+      .compact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .question-word {
+        font-size: clamp(80px, 13vw, 150px);
+      }
+
+      .visual-photo {
+        width: clamp(150px, 28vw, 240px);
+        height: clamp(150px, 28vw, 240px);
+      }
+
+      .feedback-sentence {
+        font-size: clamp(34px, 6.8vw, 78px);
+      }
+
+      .stress-mark {
+        font-size: 1.28em;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="app" class="h-screen w-screen overflow-hidden game-bg text-slate-800">
+    <section
+      id="setupScreen"
+      class="h-screen w-screen flex items-center justify-center px-6 py-6"
+    >
+      <div
+        class="w-full max-w-5xl rounded-[2rem] bg-white/90 shadow-2xl border-4 border-white p-8 md:p-10 animate__animated animate__zoomIn"
+      >
+        <div class="text-center">
+          <h1 class="text-6xl md:text-8xl font-black text-sky-600 tracking-tight">
+            Syllable Sprint
+          </h1>
+          <p class="mt-4 text-3xl md:text-4xl font-extrabold text-pink-500">
+            Clap, Listen, Pick, Score!
+          </p>
+        </div>
+
+        <div class="mt-10 grid md:grid-cols-2 gap-8 items-stretch">
+          <div class="rounded-3xl bg-sky-50 border-4 border-sky-200 p-7">
+            <label
+              for="teamCount"
+              class="block text-3xl md:text-4xl font-black text-sky-700 mb-5"
+            >
+              Teams
+            </label>
+
+            <input
+              id="teamCount"
+              type="number"
+              min="1"
+              max="26"
+              value="4"
+              class="w-full text-5xl font-black text-center rounded-2xl border-4 border-sky-300 bg-white py-4 outline-none focus:border-pink-400"
+            />
+
+            <p class="mt-4 text-xl md:text-2xl font-bold text-slate-600">
+              Team A to Team Z
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-yellow-50 border-4 border-yellow-200 p-7">
+            <h2 class="text-3xl md:text-4xl font-black text-yellow-600 mb-5">
+              Rules
+            </h2>
+
+            <ul class="space-y-4 text-2xl md:text-3xl font-extrabold">
+              <li class="flex justify-between gap-4">
+                <span>Right</span>
+                <span class="text-emerald-600">+5</span>
+              </li>
+              <li class="flex justify-between gap-4">
+                <span>Oops or Time</span>
+                <span class="text-orange-500">+1</span>
+              </li>
+              <li class="flex justify-between gap-4">
+                <span>Fast Round</span>
+                <span class="text-pink-600">+10</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-10 flex justify-center">
+          <button
+            id="playBtn"
+            class="text-4xl md:text-5xl font-black rounded-full bg-gradient-to-r from-sky-500 to-pink-500 text-white px-16 py-5 shadow-xl hover:scale-105 active:scale-95 transition"
+          >
+            Play
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="hidden h-screen w-screen overflow-hidden">
+      <div class="h-full w-full flex flex-col p-4 md:p-6 gap-4">
+        <header class="shrink-0">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="top-pill rounded-3xl bg-white/90 border-4 border-sky-200 px-4 py-3 text-center shadow-lg">
+              <div class="text-base md:text-xl font-black text-slate-500">Round</div>
+              <div id="roundText" class="text-3xl md:text-4xl font-black text-sky-600">1</div>
+            </div>
+
+            <div class="top-pill rounded-3xl bg-white/90 border-4 border-indigo-200 px-4 py-3 text-center shadow-lg">
+              <div class="text-base md:text-xl font-black text-slate-500">Level</div>
+              <div id="levelText" class="text-3xl md:text-4xl font-black text-indigo-600">1</div>
+            </div>
+
+            <div class="top-pill rounded-3xl bg-white/90 border-4 border-pink-200 px-4 py-3 text-center shadow-lg">
+              <div class="text-base md:text-xl font-black text-slate-500">Turn</div>
+              <div id="turnText" class="text-3xl md:text-4xl font-black text-pink-600">Team A</div>
+            </div>
+
+            <div
+              id="timerBox"
+              class="top-pill rounded-3xl bg-white/90 border-4 border-emerald-200 px-4 py-3 text-center shadow-lg"
+            >
+              <div class="text-base md:text-xl font-black text-slate-500">Time</div>
+              <div id="timeText" class="text-3xl md:text-4xl font-black text-emerald-600">20</div>
+            </div>
+
+            <div
+              id="lightningBanner"
+              class="hidden lg:flex items-center justify-center rounded-3xl bg-yellow-300 border-4 border-yellow-500 px-4 py-3 text-center shadow-lg animate__animated animate__flash animate__infinite"
+            >
+              <div class="text-2xl md:text-3xl font-black text-purple-700">
+                ⚡ SUPER FAST! +10 POINTS! ⚡
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="lightningBannerMobile"
+            class="hidden mt-3 rounded-3xl bg-yellow-300 border-4 border-yellow-500 px-4 py-3 text-center shadow-lg animate__animated animate__flash animate__infinite"
+          >
+            <div class="text-2xl md:text-3xl font-black text-purple-700">
+              ⚡ SUPER FAST! +10 POINTS! ⚡
+            </div>
+          </div>
+        </header>
+
+        <section class="flex-1 min-h-0">
+          <div class="h-full rounded-[2rem] bg-white/88 border-4 border-white shadow-2xl p-4 md:p-6 flex flex-col">
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-wrap gap-3">
+                <button
+                  id="listenBtn"
+                  class="control-btn rounded-full bg-sky-500 text-white text-2xl md:text-3xl font-black px-7 py-3 shadow-lg hover:bg-sky-600 hover:scale-105 active:scale-95 transition"
+                >
+                  Listen
+                </button>
+
+                <button
+                  id="skipBtn"
+                  class="control-btn rounded-full bg-orange-400 text-white text-2xl md:text-3xl font-black px-7 py-3 shadow-lg hover:bg-orange-500 hover:scale-105 active:scale-95 transition"
+                >
+                  Skip
+                </button>
+
+                <button
+                  id="pauseBtn"
+                  class="control-btn rounded-full bg-violet-500 text-white text-2xl md:text-3xl font-black px-7 py-3 shadow-lg hover:bg-violet-600 hover:scale-105 active:scale-95 transition"
+                >
+                  Pause
+                </button>
+              </div>
+
+              <button
+                id="restartBtn"
+                class="control-btn rounded-full bg-slate-700 text-white text-2xl md:text-3xl font-black px-7 py-3 shadow-lg hover:bg-slate-900 hover:scale-105 active:scale-95 transition"
+              >
+                Restart
+              </button>
+            </div>
+
+            <div
+              id="questionCard"
+              class="flex-1 min-h-0 grid compact-grid gap-6 items-center justify-center px-3 md:px-10"
+            >
+              <div class="text-center">
+                <div class="text-3xl md:text-4xl font-black text-slate-500 mb-4">
+                  Pick the stress.
+                </div>
+                <div
+                  id="targetWord"
+                  class="question-word font-black text-slate-900 tracking-wide animate__animated"
+                >
+                  Pete
+                </div>
+              </div>
+
+              <div
+                id="visualBox"
+                class="flex items-center justify-center rounded-[2rem] bg-sky-50 border-4 border-sky-100 p-4 md:p-6 shadow-inner min-h-[240px]"
+              ></div>
+            </div>
+
+            <div
+              id="feedbackBox"
+              class="hidden flex-1 min-h-0 items-center justify-center text-center px-4"
+            >
+              <div class="max-w-6xl w-full">
+                <div
+                  id="feedbackTitle"
+                  class="text-5xl md:text-8xl font-black mb-8 animate__animated"
+                >
+                  Awesome!
+                </div>
+
+                <div class="feedback-line-wrap">
+                  <div id="feedbackSentence" class="feedback-sentence"></div>
+                </div>
+
+                <div
+                  id="feedbackPoints"
+                  class="mt-8 text-3xl md:text-5xl font-black text-sky-600"
+                ></div>
+              </div>
+            </div>
+
+            <div class="shrink-0 grid md:grid-cols-3 gap-4 mt-4">
+              <button
+                class="answer-btn rounded-3xl bg-white border-4 border-sky-300 text-sky-700 text-2xl md:text-4xl font-black py-5 shadow-lg hover:bg-sky-50 hover:scale-[1.02] active:scale-95 transition"
+                data-choice="1"
+              >
+                1st Syllable Stress
+              </button>
+
+              <button
+                class="answer-btn rounded-3xl bg-white border-4 border-pink-300 text-pink-700 text-2xl md:text-4xl font-black py-5 shadow-lg hover:bg-pink-50 hover:scale-[1.02] active:scale-95 transition"
+                data-choice="2"
+              >
+                2nd Syllable Stress
+              </button>
+
+              <button
+                class="answer-btn rounded-3xl bg-white border-4 border-purple-300 text-purple-700 text-2xl md:text-4xl font-black py-5 shadow-lg hover:bg-purple-50 hover:scale-[1.02] active:scale-95 transition"
+                data-choice="3"
+              >
+                3rd Syllable Stress
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="shrink-0">
+          <div class="rounded-[1.7rem] bg-white/90 border-4 border-white shadow-xl p-3">
+            <div class="flex items-center gap-3">
+              <div class="text-2xl md:text-3xl font-black text-slate-700 px-2">
+                Scoreboard
+              </div>
+
+              <div
+                id="scoreboard"
+                class="scoreboard-scroll flex-1 flex gap-3 overflow-x-auto pb-1"
+              ></div>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <section
+      id="breakScreen"
+      class="hidden fixed inset-0 z-50 items-center justify-center bg-sky-900/80 backdrop-blur-sm px-6"
+    >
+      <div class="max-w-5xl w-full rounded-[2rem] bg-white p-10 text-center border-4 border-sky-200 shadow-2xl animate__animated animate__bounceIn">
+        <h2 class="text-6xl md:text-8xl font-black text-sky-600">
+          Break Time
+        </h2>
+
+        <p class="mt-6 text-3xl md:text-5xl font-black text-slate-700">
+          All teams played. Get ready for the next round!
+        </p>
+
+        <div
+          id="breakCount"
+          class="mt-8 text-8xl md:text-9xl font-black text-pink-500 animate__animated animate__pulse animate__infinite"
+        >
+          3
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="pauseScreen"
+      class="hidden fixed inset-0 z-[60] items-center justify-center bg-slate-900/75 backdrop-blur-sm px-6"
+    >
+      <div class="max-w-4xl w-full rounded-[2rem] bg-white p-10 text-center border-4 border-violet-200 shadow-2xl animate__animated animate__zoomIn">
+        <h2 class="text-6xl md:text-8xl font-black text-violet-600">
+          Paused
+        </h2>
+
+        <p class="mt-6 text-3xl md:text-5xl font-black text-slate-700">
+          Tap resume when your team is ready.
+        </p>
+
+        <button
+          id="resumeBtn"
+          class="mt-10 rounded-full bg-violet-500 text-white text-3xl md:text-5xl font-black px-14 py-5 shadow-lg hover:bg-violet-600 hover:scale-105 active:scale-95 transition"
+        >
+          Resume
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const setupScreen = document.getElementById("setupScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const breakScreen = document.getElementById("breakScreen");
+    const pauseScreen = document.getElementById("pauseScreen");
+
+    const teamCountInput = document.getElementById("teamCount");
+    const playBtn = document.getElementById("playBtn");
+    const listenBtn = document.getElementById("listenBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const roundText = document.getElementById("roundText");
+    const levelText = document.getElementById("levelText");
+    const turnText = document.getElementById("turnText");
+    const timeText = document.getElementById("timeText");
+    const timerBox = document.getElementById("timerBox");
+
+    const targetWord = document.getElementById("targetWord");
+    const visualBox = document.getElementById("visualBox");
+    const questionCard = document.getElementById("questionCard");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackSentence = document.getElementById("feedbackSentence");
+    const feedbackPoints = document.getElementById("feedbackPoints");
+
+    const lightningBanner = document.getElementById("lightningBanner");
+    const lightningBannerMobile = document.getElementById("lightningBannerMobile");
+    const scoreboard = document.getElementById("scoreboard");
+    const breakCount = document.getElementById("breakCount");
+    const app = document.getElementById("app");
+
+    const answerButtons = Array.from(document.querySelectorAll(".answer-btn"));
+
+    let teams = [];
+    let scores = [];
+    let round = 1;
+    let turnIndex = 0;
+    let currentQuestion = null;
+    let questionPool = [];
+    let timeLeft = 20;
+    let acceptingAnswers = false;
+    let isLightning = false;
+
+    let gamePhase = "setup";
+    let prePausePhase = null;
+
+    let timer = null;
+    let feedbackTimer = null;
+    let breakTimer = null;
+
+    let breakCountValue = 3;
+
+    let feedbackRemaining = 2500;
+    let feedbackEndsAt = 0;
+
+    let voices = [];
+    let selectedVoice = null;
+
+    const questions = [
+      { word: "Susie", type: "name", gender: "girl", stress: 1, syllables: ["Su", "sie"], sentenceParts: ["She's ", "."] },
+      { word: "Alice", type: "name", gender: "girl", stress: 1, syllables: ["A", "lice"], sentenceParts: ["She's ", "."] },
+      { word: "Anna", type: "name", gender: "girl", stress: 1, syllables: ["An", "na"], sentenceParts: ["She's ", "."] },
+      { word: "Adam", type: "name", gender: "boy", stress: 1, syllables: ["A", "dam"], sentenceParts: ["He's ", "."] },
+      { word: "Jose", type: "name", gender: "boy", stress: 2, syllables: ["Jo", "se"], sentenceParts: ["He's ", "."] },
+      { word: "Luis", type: "name", gender: "boy", stress: 2, syllables: ["Lu", "is"], sentenceParts: ["He's ", "."] },
+      { word: "Nicole", type: "name", gender: "girl", stress: 2, syllables: ["Ni", "cole"], sentenceParts: ["She's ", "."] },
+      { word: "Michelle", type: "name", gender: "girl", stress: 2, syllables: ["Mi", "chelle"], sentenceParts: ["She's ", "."] },
+      { word: "Pete", type: "name", gender: "boy", stress: 1, syllables: ["Pete"], sentenceParts: ["He's ", "."] },
+      { word: "Melody", type: "name", gender: "girl", stress: 1, syllables: ["Me", "lo", "dy"], sentenceParts: ["She's ", "."] },
+      { word: "Oliver", type: "name", gender: "boy", stress: 1, syllables: ["O", "li", "ver"], sentenceParts: ["He's ", "."] },
+      { word: "Emily", type: "name", gender: "girl", stress: 1, syllables: ["E", "mi", "ly"], sentenceParts: ["She's ", "."] },
+      { word: "Latoya", type: "name", gender: "girl", stress: 2, syllables: ["La", "to", "ya"], sentenceParts: ["She's ", "."] },
+      { word: "Jessica", type: "name", gender: "girl", stress: 1, syllables: ["Je", "ssi", "ca"], sentenceParts: ["She's ", "."] },
+      { word: "Kevin", type: "name", gender: "boy", stress: 1, syllables: ["Ke", "vin"], sentenceParts: ["He's ", "."] },
+      { word: "Timmothy", type: "name", gender: "boy", stress: 1, syllables: ["Tim", "mo", "thy"], sentenceParts: ["He's ", "."] },
+
+      { word: "Ecuador", type: "country", stress: 1, syllables: ["Ec", "ua", "dor"], sentenceParts: ["I'm from ", "."] },
+      { word: "England", type: "country", stress: 1, syllables: ["Eng", "land"], sentenceParts: ["I'm from ", "."] },
+      { word: "Germany", type: "country", stress: 1, syllables: ["Ger", "ma", "ny"], sentenceParts: ["I'm from ", "."] },
+      { word: "China", type: "country", stress: 1, syllables: ["Chi", "na"], sentenceParts: ["I'm from ", "."] },
+      { word: "Venezuela", type: "country", stress: 3, syllables: ["Ven", "e", "zue", "la"], sentenceParts: ["I'm from ", "."] },
+      { word: "Kuwait", type: "country", stress: 2, syllables: ["Ku", "wait"], sentenceParts: ["I'm from ", "."] },
+      { word: "Brazil", type: "country", stress: 2, syllables: ["Bra", "zil"], sentenceParts: ["I'm from ", "."] },
+      { word: "Jordan", type: "country", stress: 1, syllables: ["Jor", "dan"], sentenceParts: ["I'm from ", "."] },
+      { word: "Russia", type: "country", stress: 1, syllables: ["Rus", "sia"], sentenceParts: ["I'm from ", "."] },
+      { word: "Thailand", type: "country", stress: 1, syllables: ["Thai", "land"], sentenceParts: ["I'm from ", "."] },
+      { word: "Japan", type: "country", stress: 2, syllables: ["Ja", "pan"], sentenceParts: ["I'm from ", "."] },
+      { word: "Canada", type: "country", stress: 1, syllables: ["Can", "a", "da"], sentenceParts: ["I'm from ", "."] },
+      { word: "Australia", type: "country", stress: 2, syllables: ["Aus", "tral", "ia"], sentenceParts: ["I'm from ", "."] },
+      { word: "Mexico", type: "country", stress: 1, syllables: ["Mex", "i", "co"], sentenceParts: ["I'm from ", "."] }
+    ];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function loadVoices() {
+      try {
+        voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+        selectedVoice =
+          voices.find((voice) => voice.lang === "en-US" && /Samantha|Jenny|Aria|Google US English|Ava/i.test(voice.name)) ||
+          voices.find((voice) => voice.lang === "en-US") ||
+          voices.find((voice) => voice.lang && voice.lang.startsWith("en")) ||
+          null;
+      } catch (error) {
+        voices = [];
+        selectedVoice = null;
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(String(text));
+      utterance.lang = "en-US";
+      utterance.rate = 0.85;
+      utterance.pitch = 1.03;
+
+      if (selectedVoice) utterance.voice = selectedVoice;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function cancelSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function shuffleArray(array) {
+      const copy = array.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function refillQuestionPool() {
+      questionPool = shuffleArray(questions);
+    }
+
+    function getNextQuestion() {
+      if (questionPool.length === 0) {
+        refillQuestionPool();
+      }
+      return questionPool.pop();
+    }
+
+    function getLevelInfo() {
+      if (round <= 2) return { level: 1, seconds: 20 };
+      if (round <= 4) return { level: 2, seconds: 18 };
+      if (round <= 6) return { level: 3, seconds: 16 };
+      return { level: 4, seconds: 12 };
+    }
+
+    function makeTeams(count) {
+      const safeCount = Math.max(1, Math.min(26, Number(count) || 4));
+      return Array.from({ length: safeCount }, (_, index) => "Team " + String.fromCharCode(65 + index));
+    }
+
+    function stopAllTimers() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (feedbackTimer) {
+        clearTimeout(feedbackTimer);
+        feedbackTimer = null;
+      }
+      if (breakTimer) {
+        clearInterval(breakTimer);
+        breakTimer = null;
+      }
+    }
+
+    function startGame() {
+      stopAllTimers();
+      cancelSpeech();
+
+      const count = Math.max(1, Math.min(26, Number(teamCountInput.value) || 4));
+      teamCountInput.value = String(count);
+
+      teams = makeTeams(count);
+      scores = Array.from({ length: teams.length }, () => 0);
+      round = 1;
+      turnIndex = 0;
+      currentQuestion = null;
+      questionPool = [];
+      acceptingAnswers = false;
+      isLightning = false;
+      gamePhase = "question";
+      prePausePhase = null;
+      breakCountValue = 3;
+      feedbackRemaining = 2500;
+
+      refillQuestionPool();
+
+      setupScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      breakScreen.classList.add("hidden");
+      breakScreen.classList.remove("flex");
+      pauseScreen.classList.add("hidden");
+      pauseScreen.classList.remove("flex");
+      app.classList.remove("lightning-bg");
+      hideLightningBanner();
+      pauseBtn.textContent = "Pause";
+
+      renderScoreboard();
+      loadQuestion();
+    }
+
+    function restartGame() {
+      stopAllTimers();
+      cancelSpeech();
+
+      teams = [];
+      scores = [];
+      round = 1;
+      turnIndex = 0;
+      currentQuestion = null;
+      questionPool = [];
+      timeLeft = 20;
+      acceptingAnswers = false;
+      isLightning = false;
+      gamePhase = "setup";
+      prePausePhase = null;
+      feedbackRemaining = 2500;
+      breakCountValue = 3;
+
+      setupScreen.classList.remove("hidden");
+      gameScreen.classList.add("hidden");
+      breakScreen.classList.add("hidden");
+      breakScreen.classList.remove("flex");
+      pauseScreen.classList.add("hidden");
+      pauseScreen.classList.remove("flex");
+      app.classList.remove("lightning-bg");
+      hideLightningBanner();
+      resetAnswerButtons();
+      pauseBtn.textContent = "Pause";
+    }
+
+    function renderScoreboard() {
+      const html = teams
+        .map((team, index) => {
+          const active = index === turnIndex && ["question", "feedback", "paused"].includes(gamePhase);
+          const wrapperClass = active
+            ? "bg-gradient-to-r from-pink-500 to-sky-500 text-white border-pink-200 scale-105"
+            : "bg-slate-50 text-slate-700 border-slate-200";
+
+          return `
+            <div class="shrink-0 min-w-[150px] md:min-w-[190px] rounded-2xl border-4 ${wrapperClass} px-4 py-3 text-center shadow-md transition">
+              <div class="text-xl md:text-2xl font-black">${escapeHtml(team)}</div>
+              <div class="text-3xl md:text-4xl font-black">${escapeHtml(scores[index])}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      scoreboard.innerHTML = html;
+    }
+
+    function resetAnswerButtons() {
+      answerButtons.forEach((button) => {
+        button.disabled = false;
+        button.className =
+          "answer-btn rounded-3xl bg-white border-4 text-2xl md:text-4xl font-black py-5 shadow-lg hover:scale-[1.02] active:scale-95 transition";
+
+        const choice = button.dataset.choice;
+        if (choice === "1") {
+          button.classList.add("border-sky-300", "text-sky-700", "hover:bg-sky-50");
+        } else if (choice === "2") {
+          button.classList.add("border-pink-300", "text-pink-700", "hover:bg-pink-50");
+        } else {
+          button.classList.add("border-purple-300", "text-purple-700", "hover:bg-purple-50");
+        }
+      });
+    }
+
+    function setMainButtonsDisabled(disabled) {
+      listenBtn.disabled = disabled;
+      skipBtn.disabled = disabled;
+      answerButtons.forEach((button) => {
+        button.disabled = disabled;
+      });
+    }
+
+    function showLightningBanner() {
+      lightningBanner.classList.remove("hidden");
+      lightningBannerMobile.classList.remove("hidden");
+      app.classList.add("lightning-bg");
+    }
+
+    function hideLightningBanner() {
+      lightningBanner.classList.add("hidden");
+      lightningBannerMobile.classList.add("hidden");
+      app.classList.remove("lightning-bg");
+    }
+
+    function svgToDataUri(svg) {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function getFlagSvg(country) {
+      const flags = {
+        Japan: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="160" fill="#ffffff"/>
+            <circle cx="120" cy="80" r="40" fill="#c93524"/>
+          </svg>
+        `,
+        England: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="160" fill="#ffffff"/>
+            <rect x="0" y="64" width="240" height="32" fill="#cf2d2d"/>
+            <rect x="104" y="0" width="32" height="160" fill="#cf2d2d"/>
+          </svg>
+        `,
+        Germany: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="53.34" y="0" fill="#111111"/>
+            <rect width="240" height="53.34" y="53.33" fill="#d32f2f"/>
+            <rect width="240" height="53.34" y="106.66" fill="#f9c642"/>
+          </svg>
+        `,
+        China: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="160" fill="#de2910"/>
+            <polygon points="44,20 50,38 69,38 54,49 60,67 44,56 28,67 34,49 19,38 38,38" fill="#ffde00"/>
+          </svg>
+        `,
+        Ecuador: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="80" fill="#f7d117"/>
+            <rect y="80" width="240" height="40" fill="#1e5bb8"/>
+            <rect y="120" width="240" height="40" fill="#d12f2f"/>
+          </svg>
+        `,
+        Venezuela: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="53.33" y="0" fill="#f7d117"/>
+            <rect width="240" height="53.33" y="53.33" fill="#1e5bb8"/>
+            <rect width="240" height="53.34" y="106.66" fill="#d12f2f"/>
+          </svg>
+        `,
+        Kuwait: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect x="52" width="188" height="53.33" fill="#1f8a43"/>
+            <rect x="52" y="53.33" width="188" height="53.33" fill="#ffffff"/>
+            <rect x="52" y="106.66" width="188" height="53.34" fill="#d12f2f"/>
+            <polygon points="0,0 52,20 52,140 0,160" fill="#111111"/>
+          </svg>
+        `,
+        Brazil: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="160" fill="#179b49"/>
+            <polygon points="120,24 206,80 120,136 34,80" fill="#f7d117"/>
+            <circle cx="120" cy="80" r="34" fill="#1f4db8"/>
+          </svg>
+        `,
+        Jordan: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="53.33" fill="#111111"/>
+            <rect y="53.33" width="240" height="53.33" fill="#ffffff"/>
+            <rect y="106.66" width="240" height="53.34" fill="#179b49"/>
+            <polygon points="0,0 98,80 0,160" fill="#d12f2f"/>
+          </svg>
+        `,
+        Russia: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="53.33" fill="#ffffff"/>
+            <rect y="53.33" width="240" height="53.33" fill="#2457c5"/>
+            <rect y="106.66" width="240" height="53.34" fill="#d12f2f"/>
+          </svg>
+        `,
+        Thailand: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="26.67" fill="#c6303e"/>
+            <rect y="26.67" width="240" height="26.67" fill="#ffffff"/>
+            <rect y="53.34" width="240" height="53.32" fill="#243f95"/>
+            <rect y="106.66" width="240" height="26.67" fill="#ffffff"/>
+            <rect y="133.33" width="240" height="26.67" fill="#c6303e"/>
+          </svg>
+        `,
+        Canada: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="48" height="160" x="0" fill="#d12f2f"/>
+            <rect width="144" height="160" x="48" fill="#ffffff"/>
+            <rect width="48" height="160" x="192" fill="#d12f2f"/>
+            <polygon points="120,36 110,58 96,54 102,72 88,78 104,86 98,108 116,98 120,124 124,98 142,108 136,86 152,78 138,72 144,54 130,58"
+                     fill="#d12f2f"/>
+          </svg>
+        `,
+        Australia: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="240" height="160" fill="#163b87"/>
+            <rect width="96" height="64" fill="#1f3f95"/>
+            <rect x="0" y="24" width="96" height="16" fill="#ffffff"/>
+            <rect x="40" y="0" width="16" height="64" fill="#ffffff"/>
+            <rect x="0" y="28" width="96" height="8" fill="#d12f2f"/>
+            <rect x="44" y="0" width="8" height="64" fill="#d12f2f"/>
+            <circle cx="170" cy="40" r="10" fill="#ffffff"/>
+            <circle cx="198" cy="72" r="9" fill="#ffffff"/>
+            <circle cx="154" cy="90" r="8" fill="#ffffff"/>
+            <circle cx="196" cy="120" r="10" fill="#ffffff"/>
+            <circle cx="172" cy="132" r="8" fill="#ffffff"/>
+          </svg>
+        `,
+        Mexico: `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+            <rect width="80" height="160" x="0" fill="#178a43"/>
+            <rect width="80" height="160" x="80" fill="#ffffff"/>
+            <rect width="80" height="160" x="160" fill="#d12f2f"/>
+            <circle cx="120" cy="80" r="12" fill="#8b5e3c"/>
+          </svg>
+        `
+      };
+
+      return flags[country] || `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+          <rect width="240" height="160" fill="#ffffff"/>
+          <rect x="0" y="0" width="240" height="160" fill="none" stroke="#cbd5e1" stroke-width="6"/>
+        </svg>
+      `;
+    }
+
+    function renderVisual(question) {
+      if (question.type === "country") {
+        const svg = getFlagSvg(question.word);
+        const src = svgToDataUri(svg);
+        visualBox.innerHTML = `
+          <img
+            src="${src}"
+            alt="${escapeHtml(question.word)} flag"
+            class="visual-photo animate__animated animate__zoomIn"
+            draggable="false"
+          />
+        `;
+        return;
+      }
+
+      const hairColor = question.gender === "girl" ? "#fb7185" : "#38bdf8";
+      const shirtColor = question.gender === "girl" ? "#f9a8d4" : "#93c5fd";
+
+      visualBox.innerHTML = `
+        <svg class="visual-photo animate__animated animate__zoomIn" viewBox="0 0 200 200" role="img" aria-label="${escapeHtml(question.gender)} avatar">
+          <defs>
+            <linearGradient id="bgCircle" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#ecfeff"/>
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="95" fill="url(#bgCircle)" stroke="#bae6fd" stroke-width="8"></circle>
+          <circle cx="100" cy="84" r="52" fill="#fde68a"></circle>
+          <path d="M46 80 C50 26, 150 26, 154 80 C132 52, 68 52, 46 80Z" fill="${escapeHtml(hairColor)}"></path>
+          <circle cx="78" cy="90" r="6" fill="#334155"></circle>
+          <circle cx="122" cy="90" r="6" fill="#334155"></circle>
+          <path d="M78 112 Q100 128 122 112" fill="none" stroke="#334155" stroke-width="7" stroke-linecap="round"></path>
+          <path d="M48 178 C60 140, 140 140, 152 178 Z" fill="${escapeHtml(shirtColor)}"></path>
+        </svg>
+      `;
+    }
+
+    function updateStatusBar() {
+      const levelInfo = getLevelInfo();
+      roundText.textContent = String(round);
+      levelText.textContent = String(levelInfo.level);
+      turnText.textContent = teams[turnIndex] || "Team A";
+      timeText.textContent = String(timeLeft);
+
+      timeText.classList.remove("text-red-600", "timer-danger");
+      timerBox.classList.remove("border-red-400");
+
+      if (timeLeft <= 5) {
+        timeText.classList.add("text-red-600", "timer-danger");
+        timerBox.classList.add("border-red-400");
+      }
+    }
+
+    function loadQuestion() {
+      stopAllTimers();
+      cancelSpeech();
+
+      currentQuestion = getNextQuestion();
+      const levelInfo = getLevelInfo();
+
+      isLightning = Math.random() < 0.2;
+      timeLeft = isLightning ? 5 : levelInfo.seconds;
+      acceptingAnswers = true;
+      gamePhase = "question";
+      pauseBtn.textContent = "Pause";
+
+      updateStatusBar();
+
+      if (isLightning) {
+        showLightningBanner();
+      } else {
+        hideLightningBanner();
+      }
+
+      questionCard.classList.remove("hidden");
+      questionCard.classList.add("grid");
+      feedbackBox.classList.add("hidden");
+      feedbackBox.classList.remove("flex");
+
+      targetWord.textContent = currentQuestion.word;
+      targetWord.classList.remove("animate__bounceIn");
+      void targetWord.offsetWidth;
+      targetWord.classList.add("animate__bounceIn");
+
+      renderVisual(currentQuestion);
+      resetAnswerButtons();
+      renderScoreboard();
+      setMainButtonsDisabled(false);
+
+      speak(currentQuestion.word);
+      startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+      if (timer) clearInterval(timer);
+
+      timer = setInterval(() => {
+        timeLeft -= 1;
+        updateStatusBar();
+
+        if (timeLeft <= 0) {
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function setButtonCorrect(button) {
+      button.className =
+        "answer-btn rounded-3xl bg-emerald-500 border-4 border-emerald-600 text-white text-2xl md:text-4xl font-black py-5 shadow-lg transition animate__animated animate__rubberBand";
+    }
+
+    function setButtonWrong(button) {
+      button.className =
+        "answer-btn rounded-3xl bg-red-500 border-4 border-red-600 text-white text-2xl md:text-4xl font-black py-5 shadow-lg transition animate__animated animate__shakeX";
+    }
+
+    function disableAnswerButtons() {
+      answerButtons.forEach((button) => {
+        button.disabled = true;
+      });
+    }
+
+    function handleAnswer(choice) {
+      if (!acceptingAnswers || !currentQuestion || gamePhase !== "question") return;
+
+      acceptingAnswers = false;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      const selected = Number(choice);
+      const correct = currentQuestion.stress;
+      const isCorrect = selected === correct;
+      const points = isCorrect ? (isLightning ? 10 : 5) : 1;
+
+      scores[turnIndex] += points;
+      disableAnswerButtons();
+      skipBtn.disabled = true;
+
+      answerButtons.forEach((button) => {
+        const buttonChoice = Number(button.dataset.choice);
+        if (buttonChoice === correct) {
+          setButtonCorrect(button);
+        } else if (buttonChoice === selected && !isCorrect) {
+          setButtonWrong(button);
+        }
+      });
+
+      showFeedback(isCorrect ? "Awesome!" : "Oops!", points, isCorrect);
+    }
+
+    function handleTimeout() {
+      if (!acceptingAnswers || !currentQuestion || gamePhase !== "question") return;
+
+      acceptingAnswers = false;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      scores[turnIndex] += 1;
+      disableAnswerButtons();
+      skipBtn.disabled = true;
+
+      const correct = currentQuestion.stress;
+      answerButtons.forEach((button) => {
+        if (Number(button.dataset.choice) === correct) {
+          setButtonCorrect(button);
+        }
+      });
+
+      showFeedback("Time!", 1, false);
+    }
+
+    function handleSkip() {
+      if (!acceptingAnswers || !currentQuestion || gamePhase !== "question") return;
+
+      acceptingAnswers = false;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      scores[turnIndex] += 1;
+      disableAnswerButtons();
+      skipBtn.disabled = true;
+
+      const correct = currentQuestion.stress;
+      answerButtons.forEach((button) => {
+        if (Number(button.dataset.choice) === correct) {
+          setButtonCorrect(button);
+        }
+      });
+
+      showFeedback("Skip!", 1, false);
+    }
+
+    function buildHighlightedWord(question) {
+      return `
+        <span class="feedback-word">
+          ${question.syllables.map((syllable, index) => {
+            const stressIndex = question.stress - 1;
+            const cls = index === stressIndex ? "stress-mark" : "normal-syllable";
+            return `<span class="${cls}">${escapeHtml(syllable)}</span>`;
+          }).join('<span class="slash-mark">/</span>')}
+        </span>
+      `;
+    }
+
+    function buildSentenceHtml(question) {
+      const before = escapeHtml(question.sentenceParts[0]);
+      const afterText = question.sentenceParts[1] || "";
+      const period = afterText.includes(".") ? "." : escapeHtml(afterText);
+
+      return `
+        <span class="sentence-start">${before}</span>
+        ${buildHighlightedWord(question)}
+        <span class="sentence-period">${period}</span>
+      `;
+    }
+
+    function fitFeedbackSentence() {
+      requestAnimationFrame(() => {
+        feedbackSentence.style.transform = "scale(1)";
+        feedbackSentence.style.maxWidth = "none";
+
+        const wrap = feedbackSentence.parentElement;
+        if (!wrap) return;
+
+        const wrapWidth = wrap.clientWidth;
+        const sentenceWidth = feedbackSentence.scrollWidth;
+
+        if (sentenceWidth > wrapWidth) {
+          const scale = Math.max(0.36, wrapWidth / sentenceWidth);
+          feedbackSentence.style.transform = `scale(${scale})`;
+        }
+      });
+    }
+
+    function buildPlainSentence(question) {
+      return question.sentenceParts[0] + question.word + question.sentenceParts[1];
+    }
+
+    function showFeedback(title, points, isCorrect) {
+      gamePhase = "feedback";
+      feedbackRemaining = 2500;
+      feedbackEndsAt = Date.now() + feedbackRemaining;
+
+      questionCard.classList.add("hidden");
+      questionCard.classList.remove("grid");
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.classList.add("flex");
+
+      feedbackTitle.textContent = title;
+      feedbackTitle.className =
+        "text-5xl md:text-8xl font-black mb-8 animate__animated " +
+        (isCorrect ? "text-emerald-500 animate__tada" : "text-orange-500 animate__headShake");
+
+      feedbackSentence.innerHTML = buildSentenceHtml(currentQuestion);
+      fitFeedbackSentence();
+
+      feedbackPoints.textContent = "+" + points + " Points";
+
+      renderScoreboard();
+      hideLightningBanner();
+
+      setMainButtonsDisabled(true);
+      pauseBtn.disabled = false;
+      restartBtn.disabled = false;
+
+      speak(buildPlainSentence(currentQuestion));
+
+      feedbackTimer = setTimeout(() => {
+        feedbackTimer = null;
+        advanceTurn();
+      }, feedbackRemaining);
+    }
+
+    function advanceTurn() {
+      turnIndex += 1;
+      if (turnIndex >= teams.length) {
+        turnIndex = 0;
+        showBreak();
+        return;
+      }
+      loadQuestion();
+    }
+
+    function showBreak() {
+      stopAllTimers();
+      cancelSpeech();
+      acceptingAnswers = false;
+      gamePhase = "break";
+      breakCountValue = 3;
+      breakCount.textContent = String(breakCountValue);
+
+      breakScreen.classList.remove("hidden");
+      breakScreen.classList.add("flex");
+
+      setMainButtonsDisabled(true);
+      pauseBtn.disabled = false;
+      restartBtn.disabled = false;
+
+      speak("Break time. Get ready!");
+      startBreakTimer();
+    }
+
+    function startBreakTimer() {
+      if (breakTimer) clearInterval(breakTimer);
+
+      breakTimer = setInterval(() => {
+        breakCountValue -= 1;
+        breakCount.textContent = String(breakCountValue);
+
+        breakCount.classList.remove("animate__pulse");
+        void breakCount.offsetWidth;
+        breakCount.classList.add("animate__pulse");
+
+        if (breakCountValue <= 0) {
+          clearInterval(breakTimer);
+          breakTimer = null;
+          breakScreen.classList.add("hidden");
+          breakScreen.classList.remove("flex");
+          round += 1;
+          loadQuestion();
+        }
+      }, 1000);
+    }
+
+    function pauseGame() {
+      if (!["question", "feedback", "break"].includes(gamePhase)) return;
+
+      prePausePhase = gamePhase;
+      gamePhase = "paused";
+      pauseBtn.textContent = "Resume";
+
+      cancelSpeech();
+
+      if (prePausePhase === "question") {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      } else if (prePausePhase === "feedback") {
+        if (feedbackTimer) {
+          clearTimeout(feedbackTimer);
+          feedbackTimer = null;
+        }
+        feedbackRemaining = Math.max(50, feedbackEndsAt - Date.now());
+      } else if (prePausePhase === "break") {
+        if (breakTimer) {
+          clearInterval(breakTimer);
+          breakTimer = null;
+        }
+      }
+
+      pauseScreen.classList.remove("hidden");
+      pauseScreen.classList.add("flex");
+
+      setMainButtonsDisabled(true);
+      listenBtn.disabled = true;
+      skipBtn.disabled = true;
+      pauseBtn.disabled = false;
+      restartBtn.disabled = false;
+      renderScoreboard();
+    }
+
+    function resumeGame() {
+      if (gamePhase !== "paused") return;
+      gamePhase = prePausePhase || "question";
+      prePausePhase = null;
+      pauseBtn.textContent = "Pause";
+
+      pauseScreen.classList.add("hidden");
+      pauseScreen.classList.remove("flex");
+
+      if (gamePhase === "question") {
+        setMainButtonsDisabled(false);
+        startQuestionTimer();
+      } else if (gamePhase === "feedback") {
+        setMainButtonsDisabled(true);
+        pauseBtn.disabled = false;
+        restartBtn.disabled = false;
+        feedbackEndsAt = Date.now() + feedbackRemaining;
+        feedbackTimer = setTimeout(() => {
+          feedbackTimer = null;
+          advanceTurn();
+        }, feedbackRemaining);
+      } else if (gamePhase === "break") {
+        setMainButtonsDisabled(true);
+        pauseBtn.disabled = false;
+        restartBtn.disabled = false;
+        startBreakTimer();
+      }
+
+      renderScoreboard();
+    }
+
+    function togglePause() {
+      if (gamePhase === "paused") {
+        resumeGame();
+      } else {
+        pauseGame();
+      }
+    }
+
+    playBtn.addEventListener("click", startGame);
+
+    teamCountInput.addEventListener("input", () => {
+      const value = Math.max(1, Math.min(26, Number(teamCountInput.value) || 1));
+      teamCountInput.value = String(value);
+    });
+
+    listenBtn.addEventListener("click", () => {
+      if (gamePhase === "question" && currentQuestion) {
+        speak(currentQuestion.word);
+      }
+    });
+
+    skipBtn.addEventListener("click", handleSkip);
+    pauseBtn.addEventListener("click", togglePause);
+    resumeBtn.addEventListener("click", resumeGame);
+    restartBtn.addEventListener("click", restartGame);
+
+    answerButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        handleAnswer(button.dataset.choice);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      if (gamePhase === "feedback") {
+        fitFeedbackSentence();
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      stopAllTimers();
+      cancelSpeech();
+    });
+  </script>
+</body>
+</html>
